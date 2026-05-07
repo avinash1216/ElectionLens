@@ -6,9 +6,10 @@ services:
     ports:
       - "8081:8080"
     environment:
-      - GCP_PROJECT_ID=gdw-user-avikumar
-      - BIGQUERY_DATASET=election_data
-      - BIGQUERY_TABLE=lok_sabha_results
+      - GCP_PROJECT_ID=${GCP_PROJECT_ID:?Set GCP_PROJECT_ID in your .env file or environment}
+      - BIGQUERY_DATASET=${BIGQUERY_DATASET:-election_data}
+      - BIGQUERY_TABLE=${BIGQUERY_TABLE:-lok_sabha_results}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - CORS_ORIGINS=http://localhost:3000
     volumes:
       - ~/.config/gcloud:/root/.config/gcloud:ro

@@ -75,7 +75,7 @@ ElectionLens is an AI-powered election insights platform that transforms India's
 ## 🛠️ Tech Stack
 
 | Layer | Technology |
-|-------|-----------|
+|-------|------------|
 | Frontend | Next.js 16, TypeScript, Tailwind CSS, Recharts |
 | Backend | Python, FastAPI, Pydantic |
 | Database | Google BigQuery |
@@ -155,8 +155,92 @@ docker-compose up --build
 
 ```bash
 chmod +x deploy.sh
-./deploy.sh
+./deploy.sh your-gcp-project-id
 ```
+
+## 🔄 Running in Another GCP Project
+
+This project is fully portable across GCP projects. Follow these steps to run it in your own project:
+
+### Step 1 — Configure Environment
+
+```bash
+# Copy the example env file and fill in your project ID
+cp .env.example .env
+
+# Edit .env and set at minimum:
+#   GCP_PROJECT_ID=your-gcp-project-id
+```
+
+### Step 2 — Enable Required GCP APIs
+
+```bash
+gcloud config set project your-gcp-project-id
+
+gcloud services enable \
+  bigquery.googleapis.com \
+  run.googleapis.com \
+  containerregistry.googleapis.com \
+  aiplatform.googleapis.com
+```
+
+### Step 3 — Authenticate
+
+```bash
+# For local development — use Application Default Credentials
+gcloud auth application-default login
+
+# For Cloud Run — the default service account is used automatically.
+# Ensure it has these roles:
+#   - BigQuery Data Viewer
+#   - BigQuery Job User
+```
+
+### Step 4 — Create the BigQuery Dataset & Load Data
+
+```bash
+# Create the dataset (one-time)
+bq --project_id=your-gcp-project-id mk --dataset election_data
+
+# Load election data (see pipeline/ingest.py)
+cd backend
+python -m pipeline.ingest --generate
+```
+
+### Step 5 — Run Locally
+
+```bash
+source .env
+
+# Option A: Docker Compose
+docker-compose up --build
+
+# Option B: Run services directly
+cd backend && uvicorn app.main:app --host 0.0.0.0 --port 8081 &
+cd frontend && NEXT_PUBLIC_API_URL=http://localhost:8081 npm run dev
+```
+
+### Step 6 — Deploy to Cloud Run
+
+```bash
+source .env
+./deploy.sh $GCP_PROJECT_ID
+
+# Or pass the project ID directly
+./deploy.sh your-gcp-project-id
+```
+
+### Environment Variables Reference
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `GCP_PROJECT_ID` | ✅ Yes | — | Your Google Cloud project ID |
+| `BIGQUERY_DATASET` | No | `election_data` | BigQuery dataset name |
+| `BIGQUERY_TABLE` | No | `lok_sabha_results` | BigQuery table name |
+| `GEMINI_API_KEY` | No | — | Gemini API key (for AI Insights) |
+| `GEMINI_MODEL` | No | `gemini-2.0-flash` | Gemini model name |
+| `GCP_REGION` | No | `us-central1` | Cloud Run deployment region |
+| `CORS_ORIGINS` | No | `http://localhost:3000` | Allowed CORS origins (comma-separated) |
 
 ## 📁 Project Structure
 

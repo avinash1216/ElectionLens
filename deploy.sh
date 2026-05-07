@@ -1,9 +1,26 @@
 #!/bin/bash
 set -e
 
-# Configuration
-PROJECT_ID="gdw-user-avikumar"
-REGION="us-central1"
+# Configuration — override via environment or CLI argument
+# Usage: ./deploy.sh                        (uses GCP_PROJECT_ID env var)
+#        ./deploy.sh my-gcp-project-id      (uses CLI argument)
+#        GCP_PROJECT_ID=my-proj ./deploy.sh  (uses env var)
+
+PROJECT_ID="${1:-${GCP_PROJECT_ID:-}}"
+REGION="${GCP_REGION:-us-central1}"
+
+if [ -z "$PROJECT_ID" ]; then
+  echo "❌ Error: GCP Project ID is required."
+  echo ""
+  echo "Usage:"
+  echo "  ./deploy.sh <PROJECT_ID>                  # pass as argument"
+  echo "  GCP_PROJECT_ID=my-proj ./deploy.sh        # pass as env var"
+  echo "  cp .env.example .env && source .env && ./deploy.sh  # use .env file"
+  exit 1
+fi
+
+echo "Using GCP Project: ${PROJECT_ID}"
+echo "Using Region:      ${REGION}"
 BACKEND_SERVICE="electionlens-backend"
 FRONTEND_SERVICE="electionlens-frontend"
 BACKEND_IMAGE="gcr.io/${PROJECT_ID}/${BACKEND_SERVICE}"
